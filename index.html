@@ -1758,7 +1758,15 @@ function printReceipt(s){
 window.addEventListener('afterprint', focusScan);
 
 /* ================= ÜRÜNLER ================= */
-$('#pSearch').addEventListener('input', renderProducts);
+// Barkod okutulup Enter gelince arama kutusu temizlenir; arama sonucu ekranda kalır
+const sonTara = {}, taraIpucu = {};
+function araDeger(id){ const v = $('#'+id).value.trim(); return v || sonTara[id] || ''; }
+function taraBitir(id){ const el = $('#'+id), v = el.value.trim(); if(!v) return;
+  if(!(id in taraIpucu)) taraIpucu[id] = el.placeholder;
+  sonTara[id] = v; el.value = ''; el.placeholder = 'Son aranan: ' + v + ' — yeni barkod okutun veya yazın'; }
+function taraSifirla(id){ if(!(id in sonTara)) return; delete sonTara[id]; $('#'+id).placeholder = taraIpucu[id]; }
+$('#pSearch').addEventListener('input', () => { taraSifirla('pSearch'); renderProducts(); });
+$('#pSearch').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); taraBitir('pSearch'); renderProducts(); } });
 $('#pCrit').addEventListener('change', renderProducts);
 /* Ürün sıralama: seçim bu cihazda hatırlanır */
 const SIRA_VARSAYILAN = {ad: 1, kategori: 1, barkod: 1, stok: 1, satis: 1, alis: -1, satilan: -1, yeni: -1, kdv: 1};
@@ -1791,7 +1799,7 @@ $('#pCam').onclick = () => kameraAc(kod => { const p = urunByBarkod(kod); if(p) 
 const P_SAYFA = 200;   // ürün listesinde bir sayfadaki ürün sayısı
 let pSayfa = 1, pSayfaAnahtar = '';
 function renderProducts(){
-  const raw = $('#pSearch').value.trim(), q = low(raw), crit = $('#pCrit').checked, all = urunler();
+  const raw = araDeger('pSearch'), q = low(raw), crit = $('#pCrit').checked, all = urunler();
   const list = all.filter(p => (!q || low(p.ad).includes(q) || String(p.barkod || '').includes(raw) || low(p.kategori).includes(q)) && (!crit || stok(p.id) <= (+p.kritik || 0)));
   // Sıralama
   let {k: sk, y: sy} = urunSira();
@@ -2928,7 +2936,7 @@ function aramaAdresi(t, metin){
 }
 function siteAdresi(t){ const s = String(t.site || '').trim(); if(!s) return ''; return /^https?:\/\//i.test(s) ? s : 'https://' + s; }
 function renderTedarik(){
-  const raw = $('#tdAra').value.trim(), q = low(raw), ts = tedarikciler();
+  const raw = araDeger('tdAra'), q = low(raw), ts = tedarikciler();
   const p = tdUrunBul(raw);
   // Ürün bilgisi
   $('#tdUrun').innerHTML = p ? `<span class="tag" style="font-family:var(--font-body);background:var(--accent-soft);color:var(--accent)">📦 ${esc(p.ad)}</span> <span class="muted">Satış ${tl(p.satis)} · Bizim alış ${p.alis ? tl(p.alis) : '—'} · Stok ${stok(p.id)}</span>` : (raw ? '<span class="muted">Bu metinle eşleşen kayıtlı ürün yok; yine de tedarikçilerde arayabilirsiniz.</span>' : '');
@@ -2972,9 +2980,9 @@ function renderTedarik(){
     <td class="r"><button class="btn sm" data-tdd="${t.id}">Düzenle</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">Henüz tedarikçi yok.</td></tr>';
 }
 let tdAraT;
-$('#tdAra').addEventListener('input', () => { clearTimeout(tdAraT); tdAraT = setTimeout(renderTedarik, 200); });
-$('#tdAra').addEventListener('keydown', e => { if(e.key === 'Enter'){ clearTimeout(tdAraT); renderTedarik(); tdCanliGetir(); } });
-$('#tdCam').onclick = () => kameraAc(kod => { $('#tdAra').value = kod; renderTedarik(); tdCanliGetir(); }, {baslik: 'Tedarikçide ara — barkod okut'});
+$('#tdAra').addEventListener('input', () => { taraSifirla('tdAra'); clearTimeout(tdAraT); tdAraT = setTimeout(renderTedarik, 200); });
+$('#tdAra').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); clearTimeout(tdAraT); taraBitir('tdAra'); renderTedarik(); tdCanliGetir(); } });
+$('#tdCam').onclick = () => kameraAc(kod => { $('#tdAra').value = kod; taraBitir('tdAra'); renderTedarik(); tdCanliGetir(); }, {baslik: 'Tedarikçide ara — barkod okut'});
 $('#tdGetir').onclick = () => tdCanliGetir(true);
 
 /* ---------- Canlı tedarikçi fiyatı (Supabase "brn-tedarik" fonksiyonu) ---------- */
@@ -2985,7 +2993,7 @@ let tdCanliSon = null, tdCanliIstek = 0;
 const tdCanliOnbellek = new Map();
 function tdSiteTedarikci(anahtar){ const h = TD_SITE_HOST[anahtar]; return tedarikciler().find(t => (t.aramaUrl || t.site || '').toLowerCase().includes(h)) || null; }
 async function tdCanliGetir(zorla){
-  const q = $('#tdAra').value.trim();
+  const q = araDeger('tdAra');
   if(q.length < 2){ if(zorla) toast('Ürün adı veya barkod yazın', 'bad'); return; }
   if(!sb || !oturum || !sb.functions){ if(zorla) toast('Bunun için internet ve giriş gerekli', 'bad'); return; }
   const kart = $('#tdCanliKart'); kart.style.display = '';
@@ -3127,7 +3135,7 @@ function tFiyatForm(id){
   const ts = tedarikciler();
   if(!ts.length){ toast('Önce bir tedarikçi ekleyin', 'bad'); return tedarikciForm(null); }
   const f = id ? D.tfiyat.get(id) : {};
-  const raw = $('#tdAra').value.trim(), p = id ? null : tdUrunBul(raw);
+  const raw = araDeger('tdAra'), p = id ? null : tdUrunBul(raw);
   const urunAd = f.urunAd || (p ? p.ad : (raw && !/^\d{6,}$/.test(raw) ? raw : ''));
   const barkod = f.barkod || (p ? p.barkod || '' : (/^\d{6,}$/.test(raw) ? raw : ''));
   openModal(`<div class="mdIc"><h2>💰 ${id ? 'Tedarikçi fiyatını düzenle' : 'Tedarikçi fiyatı kaydet'}</h2>
