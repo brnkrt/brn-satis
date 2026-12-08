@@ -1216,7 +1216,7 @@ scan.addEventListener('keydown', e => {
   else if(e.key === 'Escape'){ scan.value = ''; hideResults(); }
 });
 document.addEventListener('click', e => { if(!e.target.closest('#scanRow')) hideResults(); });
-$('#camBtn').onclick = () => kameraAc(kod => handleScan(kod, true), {surekli: true, baslik: 'Satış — barkod okut'});
+$('#camBtn').onclick = () => kameraAc(kod => handleScan(kod, true), {baslik: 'Satış — barkod okut'});
 
 /* Muhtelif (ürünsüz) tutar */
 function muhtelifEkle(ad, tutar, adet = 1, kdv){
