@@ -1,0 +1,38 @@
+{
+  ".claude/settings.json": {
+    "mtime": 1797282804.9122026,
+    "seen": 1797282995.5467272,
+    "ast_hash": "5d5e99cfe22355c8244802f11a3ac879",
+    "semantic_hash": "5d5e99cfe22355c8244802f11a3ac879"
+  },
+  "brn-schema.sql": {
+    "mtime": 1797282535.8577,
+    "seen": 1797282995.5467348,
+    "ast_hash": "3208f6cb3afcdcf17de0abbf646c7530",
+    "semantic_hash": "3208f6cb3afcdcf17de0abbf646c7530"
+  },
+  "config.js": {
+    "mtime": 1797282535.8577,
+    "seen": 1797282995.5467374,
+    "ast_hash": "714282d00d7acfdbf9c3f6f7fd89b263",
+    "semantic_hash": "714282d00d7acfdbf9c3f6f7fd89b263"
+  },
+  "sw.js": {
+    "mtime": 1797282535.8577,
+    "seen": 1797282995.5467386,
+    "ast_hash": "1299b14f036849b2668ddbfd6c5a5fbd",
+    "semantic_hash": "1299b14f036849b2668ddbfd6c5a5fbd"
+  },
+  "README.md": {
+    "mtime": 1797282535.8577,
+    "seen": 1797282995.5467398,
+    "ast_hash": "2a841726d35a6a02a64ac78a1897dc6e",
+    "semantic_hash": "2a841726d35a6a02a64ac78a1897dc6e"
+  },
+  "index.html": {
+    "mtime": 1797282535.8577,
+    "seen": 1797282995.546741,
+    "ast_hash": "9b64f553ea02510431872dd6fe3af411",
+    "semantic_hash": "9b64f553ea02510431872dd6fe3af411"
+  }
+}
